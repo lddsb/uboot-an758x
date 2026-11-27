@@ -1,0 +1,141 @@
+diff --git a/arch/arm/dts/an7581-fiberhome-hg5582a-u-boot.dtsi b/arch/arm/dts/an7581-fiberhome-hg5582a-u-boot.dtsi
+new file mode 100644
+--- /dev/null
++++ b/arch/arm/dts/an7581-fiberhome-hg5582a-u-boot.dtsi
+@@ -0,0 +1,2 @@
++// SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
++#include "an7581-fiberhome-hg5382a-u-boot.dtsi"
+diff --git a/board/airoha/an7581/an7581_fiberhome_hg5582a.env b/board/airoha/an7581/an7581_fiberhome_hg5582a.env
+new file mode 100644
+--- /dev/null
++++ b/board/airoha/an7581/an7581_fiberhome_hg5582a.env
+@@ -0,0 +1,11 @@
++#include <env/airoha/an758x.env>
++#include <env/airoha/an758x-ubi.env>
++loadaddr=0x90000000
++bootfile=ponwrt-airoha-an7581-fiberhome_hg5582a-initramfs-recovery.itb
++bootfile_bl2=an7581-fiberhome-hg5582a-preloader.bin
++bootfile_fip=an7581-fiberhome-hg5582a-bl31-u-boot.fip
++bootfile_upg=ponwrt-airoha-an7581-fiberhome_hg5582a-squashfs-sysupgrade.itb
++bootled_status=blue:power
++bootmenu_title=U-Boot HG5582A
++mtdids=nand0=nand0
++mtdparts=mtdparts=nand0:128k(bl2),-(ubi)
+diff --git a/configs/an7581_fiberhome_hg5582a_defconfig b/configs/an7581_fiberhome_hg5582a_defconfig
+new file mode 100644
+--- /dev/null
++++ b/configs/an7581_fiberhome_hg5582a_defconfig
+@@ -0,0 +1,74 @@
++CONFIG_ARM=y
++CONFIG_ARCH_AIROHA=y
++CONFIG_AIROHA_UBI_ENV=y
++CONFIG_POSITION_INDEPENDENT=y
++CONFIG_TARGET_AN7581=y
++CONFIG_TEXT_BASE=0x81e00000
++CONFIG_SYS_MALLOC_F_LEN=0x4000
++CONFIG_NR_DRAM_BANKS=1
++CONFIG_DM_GPIO=y
++CONFIG_BUTTON=y
++CONFIG_BUTTON_GPIO=y
++CONFIG_DEFAULT_DEVICE_TREE="airoha/an7581-fiberhome-hg5582a"
++CONFIG_SYS_LOAD_ADDR=0x90000000
++CONFIG_BUILD_TARGET="u-boot.bin"
++# CONFIG_EFI_LOADER is not set
++CONFIG_FIT=y
++CONFIG_FIT_VERBOSE=y
++CONFIG_BOOTDELAY=3
++CONFIG_AUTOBOOT_KEYED=y
++CONFIG_AUTOBOOT_MENU_SHOW=y
++CONFIG_USE_PREBOOT=y
++CONFIG_DEFAULT_FDT_FILE="airoha/an7581-fiberhome-hg5582a.dtb"
++CONFIG_SYS_PBSIZE=1049
++CONFIG_SYS_CONSOLE_IS_IN_ENV=y
++# CONFIG_DISPLAY_BOARDINFO is not set
++CONFIG_HUSH_PARSER=y
++CONFIG_SYS_PROMPT="HG5582A> "
++CONFIG_SYS_MAXARGS=16
++CONFIG_CMD_BOOTMENU=y
++CONFIG_CMD_ASKENV=y
++CONFIG_CMD_SETEXPR=y
++CONFIG_CMD_STRINGS=y
++CONFIG_CMD_DM=y
++CONFIG_CMD_GPIO=y
++CONFIG_CMD_NAND=y
++CONFIG_CMD_PART=y
++CONFIG_CMD_CACHE=y
++CONFIG_CMD_HASH=y
++CONFIG_ENV_SOURCE_FILE="an7581_fiberhome_hg5582a"
++# CONFIG_ENV_IS_IN_MTD is not set
++# CONFIG_MMC is not set
++CONFIG_MTD_RAW_NAND=y
++CONFIG_NAND_AIROHA_EN7581=y
++CONFIG_SYS_NAND_ONFI_DETECTION=y
++CONFIG_MTDIDS_DEFAULT="nand0=nand0"
++CONFIG_MTDPARTS_DEFAULT="mtdparts=nand0:128k(bl2),-(ubi)"
++CONFIG_MTD_UBI_FASTMAP=y
++CONFIG_MTD_UBI_FASTMAP_AUTOCONVERT=1
++CONFIG_VERSION_VARIABLE=y
++CONFIG_NET_RANDOM_ETHADDR=y
++CONFIG_OF_UPSTREAM=y
++CONFIG_SYS_RX_ETH_BUFFER=8
++CONFIG_REGMAP=y
++CONFIG_SYSCON=y
++CONFIG_CLK=y
++CONFIG_DMA=y
++CONFIG_GPIO_HOG=y
++CONFIG_LED=y
++CONFIG_LED_GPIO=y
++CONFIG_AIROHA_ETH=y
++CONFIG_DM_MDIO=y
++CONFIG_CMD_MII=y
++CONFIG_CMD_MDIO=y
++CONFIG_PHY=y
++CONFIG_PINCTRL=y
++CONFIG_PINCTRL_AIROHA_AN7581=y
++CONFIG_PINCONF=y
++CONFIG_POWER_DOMAIN=y
++CONFIG_DM_REGULATOR=y
++CONFIG_DM_REGULATOR_FIXED=y
++CONFIG_RAM=y
++CONFIG_DM_SERIAL=y
++CONFIG_SYS_NS16550=y
++CONFIG_SHA512=y
+diff --git a/dts/upstream/src/arm64/airoha/an7581-fiberhome-hg5582a.dts b/dts/upstream/src/arm64/airoha/an7581-fiberhome-hg5582a.dts
+new file mode 100644
+--- /dev/null
++++ b/dts/upstream/src/arm64/airoha/an7581-fiberhome-hg5582a.dts
+@@ -0,0 +1,8 @@
++// SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
++#include "an7581-fiberhome-hg5382a.dts"
++
++/ {
++	model = "FiberHome HG5582A";
++	/* The parallel-NAND hardware description is shared with HG5382A. */
++	compatible = "fiberhome,hg5582a", "fiberhome,hg5382a", "airoha,an7581", "airoha,en7581";
++};
+diff --git a/scripts/build-an758x.sh b/scripts/build-an758x.sh
+index 6c5fbe66..879db16b 100755
+--- a/scripts/build-an758x.sh
++++ b/scripts/build-an758x.sh
+@@ -5,7 +5,7 @@ set -eu
+ usage()
+ {
+ 	cat >&2 <<'EOF'
+-usage: build-an758x.sh <an4475-g2|hg5382a|hg5585f-ct|hg5585f-cu|hm2004-du|xg2010g|xr1710g|zn504xg-d|zn515xg-d|ung00a|xg-040g-md|xg-040g-tf|xg-040g-mf>
++usage: build-an758x.sh <an4475-g2|hg5382a|hg5582a|hg5585f-ct|hg5585f-cu|hm2004-du|xg2010g|xr1710g|zn504xg-d|zn515xg-d|ung00a|xg-040g-md|xg-040g-tf|xg-040g-mf>
+ 
+ Required environment:
+   CROSS_COMPILE         AArch64 toolchain prefix
+@@ -54,6 +54,12 @@ hg5382a)
+ 	soc=EN7581
+ 	parallel_nand=1
+ 	;;
++hg5582a)
++	defconfig=an7581_fiberhome_hg5582a_defconfig
++	artifact_prefix=an7581-fiberhome-hg5582a
++	soc=EN7581
++	parallel_nand=1
++	;;
+ hg5585f-ct)
+ 	defconfig=an7581_fiberhome_hg5585f-ct_defconfig
+ 	artifact_prefix=an7581-fiberhome-hg5585f-ct

@@ -1,0 +1,76 @@
+diff --git a/target/linux/airoha/an7581/base-files/etc/board.d/02_network b/target/linux/airoha/an7581/base-files/etc/board.d/02_network
+index 4e7bc6b..16aa7cc 100644
+--- a/target/linux/airoha/an7581/base-files/etc/board.d/02_network
++++ b/target/linux/airoha/an7581/base-files/etc/board.d/02_network
+@@ -31,6 +31,7 @@ an7581_setup_interfaces()
+ 		ucidef_set_interfaces_lan_wan "lan1 lan2 lan3 lan4" "pon0"
+ 		;;
+ 	fiberhome,hg5382a|\
++	fiberhome,hg5582a|\
+ 	fiberhome,hg5585f-ct)
+ 		case "$VARIANT" in
+ 			usb-sfp)
+diff --git a/target/linux/airoha/an7581/base-files/lib/upgrade/platform.sh b/target/linux/airoha/an7581/base-files/lib/upgrade/platform.sh
+index 6ff3952..0cd70e6 100644
+--- a/target/linux/airoha/an7581/base-files/lib/upgrade/platform.sh
++++ b/target/linux/airoha/an7581/base-files/lib/upgrade/platform.sh
+@@ -35,6 +35,7 @@ platform_check_image() {
+ 	gemtek,xg2010g|\
+ 	fiberhome,an4475-g2|\
+ 	fiberhome,hg5382a|\
++	fiberhome,hg5582a|\
+ 	fiberhome,hg5585f-ct|\
+ 	fiberhome,hg5585f-cu|\
+ 	unionman,ung00a|\
+@@ -63,6 +64,7 @@ platform_do_upgrade() {
+ 		gemtek,xg2010g|\
+ 		fiberhome,an4475-g2|\
+ 		fiberhome,hg5382a|\
++		fiberhome,hg5582a|\
+ 		fiberhome,hg5585f-ct|\
+ 		fiberhome,hg5585f-cu|\
+ 		unionman,ung00a|\
+diff --git a/target/linux/airoha/base-files/etc/board.d/03_pon_data b/target/linux/airoha/base-files/etc/board.d/03_pon_data
+index 61fb28e..c2141ee 100755
+--- a/target/linux/airoha/base-files/etc/board.d/03_pon_data
++++ b/target/linux/airoha/base-files/etc/board.d/03_pon_data
+@@ -29,7 +29,7 @@ json_add_object pon_data
+ 
+ board="$(board_name)"
+ case "$board" in
+-fiberhome,hg5382a|fiberhome,hg5585f-ct|fiberhome,hg5585f-cu)
++fiberhome,hg5382a|fiberhome,hg5582a|fiberhome,hg5585f-ct|fiberhome,hg5585f-cu)
+ 	pon_data_target factory ubi 1048576
+ 	;;
+ znxt,zn504xg-d|znxt,zn515xg-d|unionman,ung00a)
+diff --git a/target/linux/airoha/dts/an7581-fiberhome-hg5582a.dts b/target/linux/airoha/dts/an7581-fiberhome-hg5582a.dts
+new file mode 100644
+--- /dev/null
++++ b/target/linux/airoha/dts/an7581-fiberhome-hg5582a.dts
+@@ -0,0 +1,7 @@
++// SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
++#include "an7581-fiberhome-hg5382a.dts"
++
++/ {
++	model = "FiberHome HG5582A";
++	compatible = "fiberhome,hg5582a", "fiberhome,hg5382a", "airoha,an7581", "airoha,en7581";
++};
+diff --git a/target/linux/airoha/image/an7581.mk b/target/linux/airoha/image/an7581.mk
+index 825b12b..8bd6f7a 100644
+--- a/target/linux/airoha/image/an7581.mk
++++ b/target/linux/airoha/image/an7581.mk
+@@ -171,6 +171,14 @@ define Device/fiberhome_hg5382a
+ endef
+ TARGET_DEVICES += fiberhome_hg5382a
+ 
++define Device/fiberhome_hg5582a
++  $(call Device/fiberhome_hg5382a)
++  DEVICE_MODEL := HG5582A
++  DEVICE_DTS := an7581-fiberhome-hg5582a
++  SUPPORTED_DEVICES := fiberhome,hg5582a fiberhome,hg5382a
++endef
++TARGET_DEVICES += fiberhome_hg5582a
++
+ # HG5585F variants share parallel NAND, PON, MT7916D, and dual USB.
+ define Device/fiberhome_hg5585f-common
+   $(call Device/FitImageLzma)
