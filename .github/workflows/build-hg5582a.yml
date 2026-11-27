@@ -1,0 +1,132 @@
+name: Build HG5582A
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hg5582a-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  ponwrt:
+    name: PonWrt HG5582A
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Check available build space
+        run: |
+          df -h "$GITHUB_WORKSPACE"
+          python3 -c 'import shutil,sys; free=shutil.disk_usage(".").free; sys.exit("At least 30 GiB free space is required" if free < 30*1024**3 else 0)'
+      - name: Install build dependencies
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            asciidoc autoconf automake autopoint binutils bison build-essential \
+            bzip2 ccache clang cmake cpio curl device-tree-compiler flex gawk \
+            gettext git g++-multilib gcc-multilib gperf help2man intltool \
+            libelf-dev libglib2.0-dev libgmp3-dev libltdl-dev libmpc-dev \
+            libmpfr-dev libncurses-dev libpython3-dev libreadline-dev libssl-dev \
+            libtool libyaml-dev lld llvm ninja-build p7zip-full patch pkgconf \
+            python3 python3-docutils python3-pip python3-ply python3-pyelftools \
+            python3-yaml qemu-utils re2c rsync scons shellcheck squashfs-tools \
+            subversion swig texinfo uglifyjs unzip wget xmlto xxd zlib1g-dev zstd
+      - name: Validate build-kit syntax
+        run: |
+          python3 -m py_compile scripts/*.py
+          bash -n scripts/build-ponwrt.sh scripts/build-uboot.sh
+          shellcheck scripts/build-ponwrt.sh scripts/build-uboot.sh
+      - name: Prepare locked PonWrt source
+        run: python3 scripts/prepare.py ponwrt "$GITHUB_WORKSPACE/_work/ponwrt"
+      - name: Restore source downloads and ccache
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: |
+            _work/ponwrt/dl
+            _work/ponwrt/.ccache
+          key: hg5582a-ponwrt-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('sources.lock.json', 'configs/*', 'patches/ponwrt/*', 'scripts/*', 'files/**') }}
+      - name: Build and verify firmware
+        run: bash scripts/build-ponwrt.sh "$GITHUB_WORKSPACE/_work/ponwrt" "$GITHUB_WORKSPACE/output/ponwrt"
+      - name: Upload verified firmware
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hg5582a-ponwrt
+          path: |
+            output/ponwrt/*hg5582a*-sysupgrade.itb
+            output/ponwrt/*hg5582a*-recovery.itb
+            output/ponwrt/*hg5582a*.manifest
+            output/ponwrt/resolved.config
+            output/ponwrt/kernel.config
+            output/ponwrt/image-metadata.json
+            output/ponwrt/provenance.json
+            output/ponwrt/sources.lock.json
+            output/ponwrt/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload build diagnostics
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hg5582a-ponwrt-diagnostics
+          path: |
+            output/ponwrt/*.log
+            output/ponwrt/failed.config
+          if-no-files-found: warn
+          retention-days: 7
+
+  uboot:
+    name: U-Boot HG5582A candidate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Check available build space
+        run: |
+          df -h "$GITHUB_WORKSPACE"
+          python3 -c 'import shutil,sys; free=shutil.disk_usage(".").free; sys.exit("At least 8 GiB free space is required" if free < 8*1024**3 else 0)'
+      - name: Install bootloader build dependencies
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            bc bison build-essential ca-certificates curl device-tree-compiler \
+            flex gcc-aarch64-linux-gnu gcc-arm-none-eabi git libgnutls28-dev \
+            libncurses-dev libssl-dev lzma openssl python3 python3-pyelftools \
+            python3-setuptools rsync swig xz-utils zlib1g-dev
+      - name: Prepare locked U-Boot source
+        run: python3 scripts/prepare.py uboot "$GITHUB_WORKSPACE/_work/uboot"
+      - name: Build and verify bootloader candidate
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/output/uboot-diagnostics"
+          bash scripts/build-uboot.sh "$GITHUB_WORKSPACE/_work/uboot" "$GITHUB_WORKSPACE/output/uboot" 2>&1 | tee "$GITHUB_WORKSPACE/output/uboot-diagnostics/build.log"
+      - name: Upload bootloader candidate without BL2
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hg5582a-uboot-candidate
+          path: |
+            output/uboot/*hg5582a*.fip
+            output/uboot/*hg5582a*.bin
+            output/uboot/*hg5582a*.dtb
+            output/uboot/*.config
+            output/uboot/build-metadata.json
+            output/uboot/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload bootloader diagnostics
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hg5582a-uboot-diagnostics
+          path: output/uboot-diagnostics/*.log
+          if-no-files-found: warn
+          retention-days: 7

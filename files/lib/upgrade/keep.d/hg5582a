@@ -1,0 +1,9 @@
+/etc/config/pon
+/etc/config/network
+/etc/config/firewall
+/etc/config/iptv
+/etc/config/nikki
+/etc/nikki/
+/etc/config/ddns-go
+/etc/ddns-go/
+/etc/init.d/pon-vlan-qos
