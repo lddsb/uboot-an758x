@@ -1,0 +1,14 @@
+#!/bin/sh
+
+[ -f /etc/config/luci ] || exit 0
+
+# Only switch away from the stock theme so a user-picked theme survives upgrades.
+case "$(uci -q get luci.main.mediaurlbase)" in
+	''|/luci-static/bootstrap) ;;
+	*) exit 0 ;;
+esac
+
+uci -q set luci.main.mediaurlbase='/luci-static/argon'
+uci -q commit luci
+
+exit 0
