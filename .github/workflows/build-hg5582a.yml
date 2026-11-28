@@ -2,13 +2,23 @@ name: Build HG5582A
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/build-hg5582a.yml'
+      - 'configs/**'
+      - 'files/**'
+      - 'patches/**'
+      - 'scripts/**'
+      - 'sources.lock.json'
 
 permissions:
   contents: read
 
 concurrency:
   group: hg5582a-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 defaults:
   run:
