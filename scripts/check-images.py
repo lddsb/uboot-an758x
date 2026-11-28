@@ -13,6 +13,24 @@ lock = json.loads((ROOT / "sources.lock.json").read_text())
 target = source / "bin/targets/airoha/an7581"
 
 
+def find_dumpimage():
+    # tools/mkimage builds dumpimage but only installs mkimage/mkenvimage.
+    candidates = [
+        source / "staging_dir/host/bin/dumpimage",
+        *sorted(source.glob("build_dir/host/u-boot-*/tools/dumpimage")),
+    ]
+    system = shutil.which("dumpimage")
+    if system:
+        candidates.append(Path(system))
+    for candidate in candidates:
+        if candidate.is_file():
+            return candidate
+    raise SystemExit("dumpimage not found; expected the ponwrt host build or u-boot-tools")
+
+
+dumpimage = find_dumpimage()
+
+
 def one(paths, description):
     paths = list(paths)
     if len(paths) != 1 or paths[0].stat().st_size == 0:
@@ -89,7 +107,7 @@ with tempfile.TemporaryDirectory() as directory:
         for node in nodes:
             if node == refs["kernel"] or image_types[node] == "filesystem":
                 payload = temp / f"{image.name}-{node}"
-                subprocess.run([str(source / "staging_dir/host/bin/dumpimage"), "-T", "flat_dt", "-p",
+                subprocess.run([str(dumpimage), "-T", "flat_dt", "-p",
                                 str(nodes.index(node)), "-o", str(payload), str(image)], check=True)
                 if not payload.stat().st_size:
                     raise SystemExit(f"Empty FIT payload: {node}")
@@ -97,7 +115,7 @@ with tempfile.TemporaryDirectory() as directory:
         if len(flat_dt) != 1 or nodes[flat_dt[0]] != refs["fdt"]:
             raise SystemExit(f"Expected one referenced embedded board DTB in {image.name}")
         extracted = temp / f"{image.name}.dtb"
-        subprocess.run([str(source / "staging_dir/host/bin/dumpimage"), "-T", "flat_dt", "-p",
+        subprocess.run([str(dumpimage), "-T", "flat_dt", "-p",
                         str(flat_dt[0]), "-o", str(extracted), str(image)], check=True)
         if extracted.read_bytes() != dtb.read_bytes():
             raise SystemExit(f"Embedded DTB does not match the native HG5582A tree: {image.name}")
