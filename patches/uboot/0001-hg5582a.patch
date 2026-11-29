@@ -404,15 +404,32 @@ index ec50ee34..2077f08b 100644
  applyLanguage();controls();refresh().then(()=>monitor()).catch(e=>{text('output',e.message);monitor()});
  </script></body></html>
 diff --git a/net/lwip/httpd.c b/net/lwip/httpd.c
-index 44298edd..8339739d 100644
+index 44298edd..6b4897d2 100644
 --- a/net/lwip/httpd.c
 +++ b/net/lwip/httpd.c
-@@ -1810,6 +1810,8 @@ int uboot_httpd_start(bool with_dhcp)
+@@ -1805,11 +1805,25 @@ int uboot_httpd_start(bool with_dhcp)
+ 	if (ret)
+ 		return ret;
+ 
++	/*
++	 * A saved ethact from an earlier boot would pin the recovery to one
++	 * port. Probe the 2.5G MAC first and let eth_init() fall back to the
++	 * switch CPU port when its link is down.
++	 */
++	env_set("ethact", NULL);
++	env_set("ethprime", "airoha-gdm4");
++
+ 	ret = net_lwip_eth_start();
+ 	if (ret)
  		return ret;
  
  	udev = eth_get_dev();
-+	if (udev)
-+		printf("HTTP recovery on %s\n", udev->name);
++	if (udev) {
++		const char *prime = env_get("ethprime");
++
++		printf("HTTP recovery on %s (ethprime=%s)\n", udev->name,
++		       prime ? prime : "-");
++	}
  	netif = net_lwip_new_netif(udev);
  	if (!netif) {
  		net_lwip_eth_stop();
