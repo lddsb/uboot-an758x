@@ -2,14 +2,56 @@ diff --git a/arch/arm/dts/an7581-fiberhome-hg5582a-u-boot.dtsi b/arch/arm/dts/an
 new file mode 100644
 --- /dev/null
 +++ b/arch/arm/dts/an7581-fiberhome-hg5582a-u-boot.dtsi
-@@ -0,0 +1,2 @@
+@@ -0,0 +1,44 @@
 +// SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
 +#include "an7581-fiberhome-hg5382a-u-boot.dtsi"
++
++#include <dt-bindings/gpio/gpio.h>
++
++/* Probe the 2.5G port first; eth_init() falls back to the 1G switch port. */
++&{/aliases} {
++	ethernet0 = &gdm4;
++	ethernet1 = &gdm1;
++};
++
++&en7581_pinctrl {
++	mdio_pins: mdio-pins {
++		mux {
++			function = "mdio";
++			groups = "mdio";
++		};
++	};
++};
++
++&mdio {
++	pinctrl-names = "default";
++	pinctrl-0 = <&mdio_pins>;
++
++	/* MaxLinear GPY211 on the switch MDIO bus, reset on GPIO34. */
++	gpy211: ethernet-phy@7 {
++		compatible = "maxlinear,gpy211",
++			     "ethernet-phy-ieee802.3-c45";
++		reg = <7>;
++		reset-gpios = <&en7581_pinctrl 34 GPIO_ACTIVE_LOW>;
++		reset-assert-us = <100000>;
++		reset-deassert-us = <100000>;
++	};
++};
++
++&eth_pcs {
++	status = "okay";
++};
++
++&gdm4 {
++	status = "okay";
++	phy-handle = <&gpy211>;
++	phy-mode = "2500base-x";
++};
 diff --git a/board/airoha/an7581/an7581_fiberhome_hg5582a.env b/board/airoha/an7581/an7581_fiberhome_hg5582a.env
 new file mode 100644
 --- /dev/null
 +++ b/board/airoha/an7581/an7581_fiberhome_hg5582a.env
-@@ -0,0 +1,11 @@
+@@ -0,0 +1,12 @@
 +#include <env/airoha/an758x.env>
 +#include <env/airoha/an758x-ubi.env>
 +loadaddr=0x90000000
@@ -19,13 +61,14 @@ new file mode 100644
 +bootfile_upg=ponwrt-airoha-an7581-fiberhome_hg5582a-squashfs-sysupgrade.itb
 +bootled_status=blue:power
 +bootmenu_title=U-Boot HG5582A
++ethprime=airoha-gdm4
 +mtdids=nand0=nand0
 +mtdparts=mtdparts=nand0:128k(bl2),-(ubi)
 diff --git a/configs/an7581_fiberhome_hg5582a_defconfig b/configs/an7581_fiberhome_hg5582a_defconfig
 new file mode 100644
 --- /dev/null
 +++ b/configs/an7581_fiberhome_hg5582a_defconfig
-@@ -0,0 +1,74 @@
+@@ -0,0 +1,76 @@
 +CONFIG_ARM=y
 +CONFIG_ARCH_AIROHA=y
 +CONFIG_AIROHA_UBI_ENV=y
@@ -90,6 +133,8 @@ new file mode 100644
 +CONFIG_CMD_MII=y
 +CONFIG_CMD_MDIO=y
 +CONFIG_PHY=y
++CONFIG_PHYLIB_10G=y
++CONFIG_PCS_AIROHA_AN7581=y
 +CONFIG_PINCTRL=y
 +CONFIG_PINCTRL_AIROHA_AN7581=y
 +CONFIG_PINCONF=y
@@ -100,6 +145,79 @@ new file mode 100644
 +CONFIG_DM_SERIAL=y
 +CONFIG_SYS_NS16550=y
 +CONFIG_SHA512=y
+diff --git a/drivers/net/airoha_eth.c b/drivers/net/airoha_eth.c
+index d552b9e9..b142e033 100644
+--- a/drivers/net/airoha_eth.c
++++ b/drivers/net/airoha_eth.c
+@@ -752,8 +752,8 @@ static int airoha_pcs_init(struct udevice *dev)
+ 	port->pcs_dev = pcs_dev;
+ 	port->mode = dev_read_phy_mode(dev);
+ 	managed = dev_read_string(dev, "managed");
+-	port->neg_mode = !strncmp(managed, "in-band-status",
+-				  sizeof("in-band-status"));
++	port->neg_mode = managed && !strncmp(managed, "in-band-status",
++					     sizeof("in-band-status"));
+ 
+ 	airoha_pcs_pre_config(pcs_dev, port->mode);
+ 
+@@ -1071,6 +1071,11 @@ static int airoha_eth_port_probe(struct udevice *dev)
+ 		if (ret)
+ 			return ret;
+ 
++#if CONFIG_IS_ENABLED(DM_GPIO) && CONFIG_IS_ENABLED(OF_REAL) && \
++    !IS_ENABLED(CONFIG_DM_ETH_PHY)
++		/* The generic PHY core does not toggle reset-gpios by itself. */
++		phy_gpio_reset(dev);
++#endif
+ 		port->phydev = dm_eth_phy_connect(dev);
+ #else
+ 		return -EINVAL;
+@@ -1097,15 +1102,6 @@ static int airoha_eth_init(struct udevice *dev)
+ 	struct airoha_queue *q;
+ 	int qid;
+ 
+-	qid = 0;
+-	q = &qdma->q_rx[qid];
+-
+-	airoha_qdma_init_rx_desc(q);
+-
+-	airoha_qdma_set(qdma, REG_QDMA_GLOBAL_CFG,
+-			GLOBAL_CFG_TX_DMA_EN_MASK |
+-			GLOBAL_CFG_RX_DMA_EN_MASK);
+-
+ #if defined(CONFIG_PCS_AIROHA)
+ 	if (port->id > 1) {
+ 		struct phy_device *phydev = port->phydev;
+@@ -1121,6 +1117,13 @@ static int airoha_eth_init(struct udevice *dev)
+ 			if (ret)
+ 				return ret;
+ 
++			/*
++			 * Report the missing link so eth_init() can fall back
++			 * to the switch CPU port when only 1G is connected.
++			 */
++			if (!phydev->link)
++				return -ENOLINK;
++
+ 			speed = phydev->speed;
+ 			duplex = phydev->duplex;
+ 		} else {
+@@ -1149,6 +1152,15 @@ static int airoha_eth_init(struct udevice *dev)
+ 	}
+ #endif
+ 
++	qid = 0;
++	q = &qdma->q_rx[qid];
++
++	airoha_qdma_init_rx_desc(q);
++
++	airoha_qdma_set(qdma, REG_QDMA_GLOBAL_CFG,
++			GLOBAL_CFG_TX_DMA_EN_MASK |
++			GLOBAL_CFG_RX_DMA_EN_MASK);
++
+ 	return 0;
+ }
+ 
 diff --git a/dts/upstream/src/arm64/airoha/an7581-fiberhome-hg5582a.dts b/dts/upstream/src/arm64/airoha/an7581-fiberhome-hg5582a.dts
 new file mode 100644
 --- /dev/null
