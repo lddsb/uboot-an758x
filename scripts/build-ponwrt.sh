@@ -23,6 +23,10 @@ python3 "$kit/scripts/check-board.py" "$source_dir"
 
 ./scripts/feeds update -a 2>&1 | tee "$output_dir/feeds-update.log"
 ./scripts/feeds install -a 2>&1 | tee "$output_dir/feeds-install.log"
+for feed_patch in "$kit"/patches/packages/*.patch; do
+    git -C feeds/packages apply --check "$feed_patch"
+    git -C feeds/packages apply "$feed_patch"
+done
 cp -- "$kit/configs/hg5582a.config" .config
 make defconfig 2>&1 | tee "$output_dir/defconfig.log"
 python3 "$kit/scripts/check-config.py" "$source_dir"

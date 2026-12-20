@@ -9,6 +9,7 @@ on:
       - '.github/workflows/build-ponwrt.yml'
       - 'configs/**'
       - 'files/**'
+      - 'patches/packages/**'
       - 'patches/ponwrt/**'
       - 'scripts/**'
       - 'sources.lock.json'

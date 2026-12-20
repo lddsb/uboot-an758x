@@ -1,0 +1,147 @@
+diff --git a/lang/rust/Makefile b/lang/rust/Makefile
+index dcb1f49..416bf86 100644
+--- a/lang/rust/Makefile
++++ b/lang/rust/Makefile
+@@ -8,10 +8,7 @@ PKG_NAME:=rust
+ PKG_VERSION:=1.96.1
+ PKG_RELEASE:=1
+ 
+-PKG_SOURCE:=rustc-$(PKG_VERSION)-src.tar.xz
+-PKG_SOURCE_URL:=https://static.rust-lang.org/dist/
+-PKG_HASH:=77a6ff3003a4ad0cb00697b043c879e3e1a15d945b1a1f63818903bfc3fa8b98
+-HOST_BUILD_DIR:=$(BUILD_DIR)/host/rustc-$(PKG_VERSION)-src
++HOST_BUILD_DIR:=$(BUILD_DIR)/host/rustc-$(PKG_VERSION)
+ 
+ PKG_MAINTAINER:=Luca Barbato <lu_zero@luminem.org>
+ PKG_LICENSE:=Apache-2.0 MIT
+@@ -44,67 +41,75 @@ define Package/rust/config
+   source "$(SOURCE)/Config.in"
+ endef
+ 
+-# Rust-lang has an uninstall script
+-RUST_UNINSTALL:=$(STAGING_DIR)/host/lib/rustlib/uninstall.sh
+-
+-# Target Flags
+-TARGET_CONFIGURE_ARGS = \
+-	--set=target.$(RUSTC_TARGET_ARCH).ar=$(TARGET_AR) \
+-	--set=target.$(RUSTC_TARGET_ARCH).cc=$(TARGET_CC_NOCACHE) \
+-	--set=target.$(RUSTC_TARGET_ARCH).cxx=$(TARGET_CXX_NOCACHE) \
+-	--set=target.$(RUSTC_TARGET_ARCH).linker=$(TARGET_CC_NOCACHE) \
+-	--set=target.$(RUSTC_TARGET_ARCH).ranlib=$(TARGET_RANLIB) \
+-	--set=target.$(RUSTC_TARGET_ARCH).crt-static=false \
+-	$(if $(CONFIG_USE_MUSL),--set=target.$(RUSTC_TARGET_ARCH).musl-root=$(TOOLCHAIN_ROOT_DIR))
+-
+-# CARGO_HOME is an environmental
+-HOST_CONFIGURE_VARS += CARGO_HOME="$(CARGO_HOME)"
+-
+-# Rust Configuration Arguments
+-HOST_CONFIGURE_ARGS = \
+-	--build=$(RUSTC_HOST_ARCH) \
+-	--target=$(RUSTC_TARGET_ARCH),$(RUSTC_HOST_ARCH) \
+-	--host=$(RUSTC_HOST_ARCH) \
+-	--prefix=$(STAGING_DIR)/host \
+-	--bindir=$(STAGING_DIR)/host/bin \
+-	--libdir=$(STAGING_DIR)/host/lib \
+-	--sysconfdir=$(STAGING_DIR)/host/etc \
+-	--datadir=$(STAGING_DIR)/host/share \
+-	--mandir=$(STAGING_DIR)/host/man \
+-	--dist-compression-formats=gz \
+-	--disable-sanitizers \
+-	--release-channel=stable \
+-	--enable-cargo-native-static \
+-	--bootstrap-cache-path=$(DL_DIR)/rustc \
+-	--set=llvm.download-ci-llvm=true \
+-	$(TARGET_CONFIGURE_ARGS)
+-
+-define Host/Uninstall
+-	# Call the Uninstall script
+-	[ -f $(RUST_UNINSTALL) ] && \
+-		$(BASH) $(RUST_UNINSTALL) || echo No Uninstall
++# rust/host installs the official prebuilt components instead of building rustc
++# from source. A source build asks ci-artifacts.rust-lang.org for the LLVM
++# build matching this rustc release; rust-lang.org deletes those artifacts
++# after a few weeks, which turns the build into a 404.
++RUST_PREBUILT_URL:=https://static.rust-lang.org/dist/
++RUST_PREBUILT_HOST:=x86_64-unknown-linux-gnu
++RUST_PREBUILT_TARGET:=aarch64-unknown-linux-musl
++RUST_PREBUILT_DIR:=$(HOST_BUILD_DIR)/unpacked
++
++define Download/rustc
++  FILE:=rustc-$(PKG_VERSION)-$(RUST_PREBUILT_HOST).tar.xz
++  URL:=$(RUST_PREBUILT_URL)
++  HASH:=3545a0efad2355ecb0a3b9ac02efee96e27f1f9d24b7ce2fc3f279b2efb0d923
++endef
++$(eval $(call Download,rustc))
++
++define Download/cargo
++  FILE:=cargo-$(PKG_VERSION)-$(RUST_PREBUILT_HOST).tar.xz
++  URL:=$(RUST_PREBUILT_URL)
++  HASH:=ecc53a3c49fab5ab8c9301b3bbc8fb1dff9be6c65287add3f57a0fe8fddfea9e
++endef
++$(eval $(call Download,cargo))
++
++define Download/rust-std-host
++  FILE:=rust-std-$(PKG_VERSION)-$(RUST_PREBUILT_HOST).tar.xz
++  URL:=$(RUST_PREBUILT_URL)
++  HASH:=1bf4fde5048cca33e6ea00c7471281ed96d792f6923141e3db45072743a1afae
++endef
++$(eval $(call Download,rust-std-host))
++
++define Download/rust-std-target
++  FILE:=rust-std-$(PKG_VERSION)-$(RUST_PREBUILT_TARGET).tar.xz
++  URL:=$(RUST_PREBUILT_URL)
++  HASH:=47de864655e5c7b0843787828b52d24fa0aedf253cfa7ce9b02e7c812b53bf83
++endef
++$(eval $(call Download,rust-std-target))
++
++RUST_PREBUILT_FILES:= \
++	$(DL_DIR)/rustc-$(PKG_VERSION)-$(RUST_PREBUILT_HOST).tar.xz \
++	$(DL_DIR)/cargo-$(PKG_VERSION)-$(RUST_PREBUILT_HOST).tar.xz \
++	$(DL_DIR)/rust-std-$(PKG_VERSION)-$(RUST_PREBUILT_HOST).tar.xz \
++	$(DL_DIR)/rust-std-$(PKG_VERSION)-$(RUST_PREBUILT_TARGET).tar.xz
++
++define Host/Patch
++endef
++
++define Host/Prepare
++	rm -rf $(RUST_PREBUILT_DIR)
++	$(INSTALL_DIR) $(RUST_PREBUILT_DIR)
++	for tarball in $(RUST_PREBUILT_FILES); do \
++		tar -xf "$$$$tarball" -C $(RUST_PREBUILT_DIR) || exit 1; \
++	done
++endef
++
++define Host/Configure
+ endef
+ 
+ define Host/Compile
+-	$(RUST_SCCACHE_VARS) \
+-	CARGO_HOME=$(CARGO_HOME) \
+-	TARGET_CFLAGS="$(TARGET_CFLAGS)" \
+-	$(if $(RUSTC_TARGET_RUSTFLAGS),$(RUSTC_TARGET_CARGO_RUSTFLAGS)="$(RUSTC_TARGET_RUSTFLAGS)") \
+-	$(PYTHON) $(HOST_BUILD_DIR)/x.py \
+-		--ci false \
+-		--build-dir $(HOST_BUILD_DIR)/build \
+-		dist build-manifest rustc rust-std cargo llvm-tools rust-src
+ endef
+ 
+ define Host/Install
+-	( \
+-		cd $(HOST_BUILD_DIR)/build/dist ; \
+-		for targz in *.tar.gz; do \
+-			$(STAGING_DIR_HOST)/bin/libdeflate-gzip -dc "$$$$targz" | tar -xf - ; \
+-		done ; \
+-		find . -mindepth 2 -maxdepth 2 -type f -name install.sh \
+-			-execdir bash '{}' --prefix=$(STAGING_DIR)/host --disable-ldconfig \; ; \
+-	)
++	for installer in $(RUST_PREBUILT_DIR)/*/install.sh; do \
++		$(BASH) "$$$$installer" --prefix=$(STAGING_DIR)/host --disable-ldconfig || exit 1; \
++	done
++	rm -f $(STAGING_DIR)/host/lib/rustlib/components \
++		$(STAGING_DIR)/host/lib/rustlib/install.log \
++		$(STAGING_DIR)/host/lib/rustlib/rust-installer-version \
++		$(STAGING_DIR)/host/lib/rustlib/uninstall.sh \
++		$(STAGING_DIR)/host/lib/rustlib/manifest-*
+ endef
+ 
+ $(eval $(call HostBuild))
