@@ -36,7 +36,7 @@ def require(ok, message):
         sys.exit(message)
 def git(*args):
     return subprocess.check_output(['git', '-C', str(source), *args], text=True).strip()
-require(lock['uboot']['commit'] == '339ff442536a1c215d73df457e92157fe33594e1', 'Unexpected U-Boot lock revision.')
+require(lock['uboot']['commit'] == '4686fb7f71d7a5f22a223b854fb0e5c291b48b48', 'Unexpected U-Boot lock revision.')
 require(lock['uboot']['url'].removesuffix('.git') == 'https://github.com/pbs05/uboot-an758x', 'Unexpected U-Boot source URL.')
 require(type(lock['source_date_epoch']) is int and lock['source_date_epoch'] >= 0, 'Invalid source_date_epoch.')
 dep = lock['downloads']['mbedtls']

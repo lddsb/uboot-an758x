@@ -2,26 +2,17 @@
   "source_date_epoch": 1794831654,
   "ponwrt": {
     "url": "https://github.com/pbs05/ponwrt.git",
-    "commit": "f6977f2947eb355b106470354feae3d14868fbdd"
+    "commit": "22ef18f93797d21144bf9d47aac69e314372ee30"
   },
   "uboot": {
     "url": "https://github.com/pbs05/uboot-an758x.git",
-    "commit": "339ff442536a1c215d73df457e92157fe33594e1"
+    "commit": "4686fb7f71d7a5f22a223b854fb0e5c291b48b48"
   },
   "offload_source": {
     "url": "https://github.com/wuziwei/ponwrt-ZN504-HG5585F.git",
     "commit": "8b079838a54f39082439cefdde635b717611a6db"
   },
-  "kernel_patches": {
-    "931-net-airoha-fix-wan-ipv6-pppoe-flow-offload.patch": "3bbedbdc62732419e37a4b34ef35d8ab0e442c3c13989e1175bee7f3413aaa64",
-    "932-net-airoha-ppe-support-bridge-fdb-port-offload.patch": "160488ba91fa2682b5d88f15efc9a4d5b3afff9e1f8110ded7ea151cf3fed05e"
-  },
-  "kernel_patch_adjustments": {
-    "931-net-airoha-fix-wan-ipv6-pppoe-flow-offload.patch": {
-      "source_sha256": "4d06e67c4c9b2a79497df71e022464e2fea5470038700bef2b508bc541c4c623",
-      "change": "Correct subflow hunk line counts from 7/8 to 8/9; code unchanged"
-    }
-  },
+  "kernel_patches": {},
   "feeds": {
     "packages": {
       "url": "https://github.com/immortalwrt/packages.git",
@@ -45,11 +36,11 @@
     },
     "pon_drivers": {
       "url": "https://github.com/pbs05/openwrt-pon-drivers.git",
-      "commit": "47ad31349807099cf84c8ca9fb1a3f10120ef9ee"
+      "commit": "bea1486fc63c4ad4c381fb179848b64b1a64e04b"
     },
     "pon_userspace": {
       "url": "https://github.com/pbs05/openwrt-pon-userspace.git",
-      "commit": "a903fcc80f4b89f9b9e59a02d3ba1fc5550819a5"
+      "commit": "c5c145a5dd551d78ae6384627b3257d3809ffdff"
     },
     "nikki": {
       "url": "https://github.com/nikkinikki-org/OpenWrt-nikki.git",

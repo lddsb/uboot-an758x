@@ -63,7 +63,7 @@ expected_changes = {
     "airoha_ppe.c": ["len += VLAN_ETH_HLEN + 16;", "hwe.ipv6.l2.src_mac_hi & AIROHA_FOE_MAC_PPPOE_ID",
                      "type == PPE_PKT_TYPE_BRIDGE || type >= PPE_PKT_TYPE_IPV6_ROUTE_3T",
                      "FIELD_GET(AIROHA_FOE_IB1_BIND_PACKET_TYPE, hwe->ib1) != PPE_PKT_TYPE_BRIDGE",
-                     "br_fdb_find_port(netdev, data->eth.h_dest, vid)",
+                     "dev_fill_forward_path(&ctx, &stack)",
                      "FIELD_GET(AIROHA_FOE_IB1_BIND_PACKET_TYPE, READ_ONCE(hwe->ib1)) >="],
 }
 for name, fragments in expected_changes.items():
