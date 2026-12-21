@@ -10,6 +10,7 @@ on:
       - 'configs/**'
       - 'files/**'
       - 'patches/packages/**'
+      - 'patches/pon_drivers/**'
       - 'patches/ponwrt/**'
       - 'scripts/**'
       - 'sources.lock.json'

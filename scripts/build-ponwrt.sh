@@ -27,6 +27,11 @@ for feed_patch in "$kit"/patches/packages/*.patch; do
     git -C feeds/packages apply --check "$feed_patch"
     git -C feeds/packages apply "$feed_patch"
 done
+for feed_patch in "$kit"/patches/pon_drivers/*.patch; do
+    [ -e "$feed_patch" ] || continue
+    git -C feeds/pon_drivers apply --check "$feed_patch"
+    git -C feeds/pon_drivers apply "$feed_patch"
+done
 cp -- "$kit/configs/hg5582a.config" .config
 make defconfig 2>&1 | tee "$output_dir/defconfig.log"
 python3 "$kit/scripts/check-config.py" "$source_dir"
