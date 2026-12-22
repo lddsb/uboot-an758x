@@ -1,0 +1,80 @@
+diff --git a/airoha-xpon/src/airoha-xpon-ploam.c b/airoha-xpon/src/airoha-xpon-ploam.c
+index d809ea4..aa44e4f 100644
+--- a/airoha-xpon/src/airoha-xpon-ploam.c
++++ b/airoha-xpon/src/airoha-xpon-ploam.c
+@@ -658,22 +658,59 @@ static int airoha_xpon_send_ack(struct airoha_xpon *xpon, u8 seq,
+ 	return ret;
+ }
+ 
++static void airoha_xpon_default_registration_id(
++	const struct airoha_xpon_identity *identity, u8 *registration_id)
++{
++	static const char hex[] = "0123456789ABCDEF";
++	unsigned int i;
++
++	if (identity->registration_id_configured) {
++		memcpy(registration_id, identity->registration_id, 36);
++		return;
++	}
++	if (!identity->serial_configured)
++		return;
++
++	/*
++	 * Vendor ONUs report their 12-character serial number text
++	 * (4-character vendor ID followed by 8 hex digits) as the
++	 * Registration-ID. Sending 36 zero bytes instead makes strict OLTs
++	 * reject the Registration message right after O5.
++	 */
++	for (i = 0; i < 4; i++)
++		registration_id[i] = identity->serial_number[i];
++	for (i = 0; i < 4; i++) {
++		u8 byte = identity->serial_number[4 + i];
++
++		registration_id[4 + i * 2] = hex[byte >> 4];
++		registration_id[5 + i * 2] = hex[byte & 0x0f];
++	}
++}
++
+ static int airoha_xpon_send_registration(struct airoha_xpon *xpon, u8 seq)
+ {
+ 	u8 message[AIROHA_XGPON_PLOAMU_BYTES] = {};
++	u8 registration_id[36] = {};
++	const char *registration_source;
+ 	u32 key_index, fifo_before, fifo_after, tx_before, tx_after;
+ 	unsigned int irq_before;
+ 	int ret;
+ 
++	if (xpon->identity.active_identity.registration_id_configured)
++		registration_source = "configured";
++	else if (xpon->identity.active_identity.serial_configured)
++		registration_source = "serial";
++	else
++		registration_source = "zero";
+ 	key_index = airoha_xgpon_read(xpon, AIROHA_XGPON_CUR_KIDX);
+ 	message[3] = !!(key_index & AIROHA_XGPON_CUR_PIK_INDEX);
+ 	message[4] = xpon->onu_id >> 8;
+ 	message[5] = xpon->onu_id;
+ 	message[6] = AIROHA_XGPON_PLOAMU_REGISTRATION;
+ 	message[7] = seq;
+-	/* G.987.3 represents an unset Registration-ID with 36 zero bytes. */
+-	memcpy(message + 8, xpon->identity.active_identity.registration_id,
+-	       sizeof(xpon->identity.active_identity.registration_id));
++	airoha_xpon_default_registration_id(&xpon->identity.active_identity,
++	                                    registration_id);
++	memcpy(message + 8, registration_id, sizeof(registration_id));
+ 
+ 	fifo_before = airoha_xgpon_read(xpon, AIROHA_XGPON_PLOAMU_FIFO_STS);
+ 	tx_before = airoha_xgpon_read(xpon, AIROHA_XGPON_TX_PLOAMU_CNT);
+@@ -684,10 +721,9 @@ static int airoha_xpon_send_registration(struct airoha_xpon *xpon, u8 seq)
+ 
+ 	dev_info(
+ 		xpon->dev,
+-		"PLOAM registration: seq=%u key_index=0x%08x pik=%u submit=%d PLOAMu_FIFO=0x%08x->0x%08x PLOAMu_TX=%u->%u reg_irq=%u configured=%d\n",
++		"PLOAM registration: seq=%u key_index=0x%08x pik=%u submit=%d PLOAMu_FIFO=0x%08x->0x%08x PLOAMu_TX=%u->%u reg_irq=%u regid_source=%s\n",
+ 		seq, key_index, message[3], ret, fifo_before, fifo_after,
+-		tx_before, tx_after, irq_before,
+-		xpon->identity.active_identity.registration_id_configured);
++		tx_before, tx_after, irq_before, registration_source);
+ 
+ 	return ret;
+ }
