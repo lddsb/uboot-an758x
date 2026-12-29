@@ -25,7 +25,7 @@ GROUPS = [
         "watchcat", "luci-app-watchcat", "luci-i18n-watchcat-zh-cn",
     ]),
     ("诊断工具", [
-        "iperf3", "tcpdump",
+        "iperf3",
     ]),
 ]
 

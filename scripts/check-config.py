@@ -31,7 +31,7 @@ optional = set(
         "wireguard-tools", "luci-proto-wireguard", "nikki", "luci-app-nikki",
         "luci-i18n-nikki-zh-cn", "mihomo-meta", "ddns-go", "luci-app-ddns-go",
         "luci-i18n-ddns-go-zh-cn", "watchcat", "luci-app-watchcat",
-        "luci-i18n-watchcat-zh-cn", "tcpdump", "iperf3",
+        "luci-i18n-watchcat-zh-cn", "iperf3",
     )
 )
 if optional - modules:
