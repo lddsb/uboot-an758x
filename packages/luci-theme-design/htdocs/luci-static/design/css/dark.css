@@ -134,4 +134,17 @@ input[type="checkbox"] {
 	background-color: var(--background-color-high, #1c1c1e);
 }
 
+/* 10) 深色模式下状态色文字提亮，保证对比度（色相仍为绿/琥珀/红/蓝） */
+:root[data-design-dark="true"] .pon-pill.ok,
+:root[data-design-dark="true"] .zw-pill.ok,
+:root[data-design-dark="true"] .zw-kpi .v.ok { color: #4ade80; }
+:root[data-design-dark="true"] .pon-pill.warn,
+:root[data-design-dark="true"] .zw-pill.warn,
+:root[data-design-dark="true"] .zw-kpi .v.warn { color: #fbbf24; }
+:root[data-design-dark="true"] .pon-pill.err,
+:root[data-design-dark="true"] .zw-pill.err,
+:root[data-design-dark="true"] .zw-kpi .v.err { color: #f87171; }
+:root[data-design-dark="true"] .pon-pill.info { color: #60a5fa; }
+:root[data-design-dark="true"] .pon-error { color: #f87171; }
+
 /* === ZWRT-MAOFAN-EXTRA-END === */

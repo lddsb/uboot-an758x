@@ -17,7 +17,7 @@ function ensureCss() {
 	var link = document.createElement('link');
 	link.id = CSS_ID;
 	link.rel = 'stylesheet';
-	link.href = L.resource('view/pon/pon-pro.css') + '?v=1';
+	link.href = L.resource('view/pon/pon-pro.css') + '?v=2';
 	document.head.appendChild(link);
 }
 
