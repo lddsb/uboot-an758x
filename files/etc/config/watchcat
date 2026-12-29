@@ -1,0 +1,3 @@
+# Watchcat rules are managed from LuCI: Services -> Watchcat.
+# Left without rules on purpose so the package default (6h ping_reboot)
+# does not run before a restart_iface rule is configured.

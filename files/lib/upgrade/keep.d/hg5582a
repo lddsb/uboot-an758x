@@ -7,4 +7,5 @@
 /etc/nikki/
 /etc/config/ddns-go
 /etc/ddns-go/
+/etc/config/watchcat
 /etc/init.d/pon-vlan-qos
