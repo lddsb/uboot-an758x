@@ -1,0 +1,20 @@
+{
+	"luci-app-iptv": {
+		"description": "Grant access to IPTV bridge configuration",
+		"read": {
+			"cgi-io": [ "exec" ],
+			"uci": [ "iptv", "network", "pon" ],
+			"ubus": {
+				"network.device": [ "status" ],
+				"network.interface": [ "dump" ],
+				"file": [ "exec" ]
+			},
+			"file": {
+				"/usr/sbin/ponctl --device * status --json": [ "exec" ]
+			}
+		},
+		"write": {
+			"uci": [ "iptv" ]
+		}
+	}
+}

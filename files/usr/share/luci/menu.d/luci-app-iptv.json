@@ -1,0 +1,14 @@
+{
+	"admin/network/pon/iptv": {
+		"title": "IPTV 配置",
+		"order": 50,
+		"action": {
+			"type": "view",
+			"path": "pon/iptv"
+		},
+		"depends": {
+			"acl": [ "luci-app-iptv" ],
+			"uci": { "iptv": true }
+		}
+	}
+}

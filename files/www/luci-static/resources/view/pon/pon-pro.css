@@ -8,6 +8,50 @@
 	margin: 0 0 12px;
 }
 
+/* ===== PON 插件标签栏（基本配置 / 状态信息 / 硬件信息 / 诊断 / IPTV 配置） ===== */
+
+.pon-tabs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	margin: 0 0 12px;
+	padding: 4px;
+	background: var(--sectionbg_color, #fff);
+	border: 1px solid var(--border_color, #e5e7eb);
+	border-radius: 12px;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, .04);
+	overflow-x: auto;
+}
+
+.pon-tabs a {
+	display: inline-flex;
+	align-items: center;
+	padding: 7px 14px;
+	border-radius: 9px;
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--text-color-medium, #475569);
+	text-decoration: none;
+	white-space: nowrap;
+	transition: background .15s ease, color .15s ease;
+}
+
+.pon-tabs a:hover {
+	background: var(--badgebg_color, #f1f5f9);
+	color: var(--text-color-high, #1e293b);
+	text-decoration: none;
+}
+
+.pon-tabs a.active {
+	background: var(--active_color, #5ea69b);
+	color: #fff;
+}
+
+.pon-tabs a.active:hover {
+	background: var(--active_color, #5ea69b);
+	color: #fff;
+}
+
 .pon-hero {
 	display: flex;
 	align-items: center;

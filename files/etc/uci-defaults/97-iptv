@@ -1,0 +1,4 @@
+#!/bin/sh
+[ -x /etc/init.d/iptv ] || exit 0
+/etc/init.d/iptv enable
+exit 0

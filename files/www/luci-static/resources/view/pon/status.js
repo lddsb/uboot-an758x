@@ -8,6 +8,7 @@
 'require uci';
 'require ui';
 'require view';
+'require view.pon.nav as ponNav';
 
 var CSS_ID = 'pon-pro-stylesheet';
 
@@ -17,7 +18,7 @@ function ensureCss() {
 	var link = document.createElement('link');
 	link.id = CSS_ID;
 	link.rel = 'stylesheet';
-	link.href = L.resource('view/pon/pon-pro.css') + '?v=2';
+	link.href = L.resource('view/pon/pon-pro.css') + '?v=4';
 	document.head.appendChild(link);
 }
 
@@ -599,6 +600,7 @@ return view.extend({
 		var container = E('div', { id: 'pon-status' }, renderStatus(data, self));
 		var root = E('div', { class: 'cbi-map' }, [
 			E('h2', {}, 'PON 管理'),
+			ponNav.render('status'),
 			container
 		]);
 

@@ -9,6 +9,7 @@
 'require uci';
 'require ui';
 'require view';
+'require view.pon.nav as ponNav';
 
 var CSS_ID = 'pon-pro-stylesheet';
 var callSystemBoard = rpc.declare({ object: 'system', method: 'board' });
@@ -19,7 +20,7 @@ function ensureCss() {
 	var link = document.createElement('link');
 	link.id = CSS_ID;
 	link.rel = 'stylesheet';
-	link.href = L.resource('view/pon/pon-pro.css') + '?v=2';
+	link.href = L.resource('view/pon/pon-pro.css') + '?v=4';
 	document.head.appendChild(link);
 }
 
@@ -470,7 +471,7 @@ return view.extend({
 				]);
 			}));
 
-			var nodes = [ hero, tiles, mapNode ];
+			var nodes = [ ponNav.render('config'), hero, tiles, mapNode ];
 
 			if (storages.length) {
 				selector = E('select', { class: 'cbi-input-select' },
