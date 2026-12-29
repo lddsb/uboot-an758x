@@ -67,6 +67,8 @@ jobs:
             _work/ponwrt/dl
             _work/ponwrt/.ccache
           key: hg5582a-ponwrt-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('sources.lock.json', 'configs/*', 'patches/ponwrt/*', 'scripts/*', 'files/**', 'packages/**') }}
+          restore-keys: |
+            hg5582a-ponwrt-${{ runner.os }}-${{ runner.arch }}-
       - name: Build and verify firmware
         run: bash scripts/build-ponwrt.sh "$GITHUB_WORKSPACE/_work/ponwrt" "$GITHUB_WORKSPACE/output/ponwrt"
       - name: Upload verified firmware

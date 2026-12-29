@@ -59,17 +59,10 @@ function ensureCSS() {
 		'.zw-sysbar{display:flex;flex-wrap:wrap;gap:8px 18px;background:var(--sectionbg_color,#fff);border:1px solid var(--border_color,#e5e7eb);border-radius:12px;padding:10px 14px;margin:0 0 12px;box-shadow:0 1px 3px rgba(0,0,0,.04)}',
 		'.zw-sysitem{font-size:12px;color:var(--text-color-medium,#475569);white-space:nowrap}',
 		'.zw-sysitem b{color:var(--text-color-high,#1e293b);font-weight:600;font-variant-numeric:tabular-nums}',
-		'.zw-pon-card{background:var(--sectionbg_color,#fff);border:1px solid var(--border_color,#e5e7eb);border-radius:12px;padding:12px 14px;margin:0 0 14px;box-shadow:0 1px 3px rgba(0,0,0,.04)}',
-		'.zw-pon-hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}',
-		'.zw-pon-hd .tt{font-weight:600;font-size:14px}',
 		'.zw-pill{display:inline-block;font-size:11px;font-weight:600;padding:1px 8px;border-radius:999px;background:rgba(94,166,155,.15);color:var(--active_color,#5ea69b)}',
 		'.zw-pill.ok{background:rgba(22,163,74,.14);color:#15803d}',
 		'.zw-pill.warn{background:rgba(217,119,6,.14);color:#b45309}',
 		'.zw-pill.err{background:rgba(220,38,38,.14);color:#b91c1c}',
-		'.zw-pon-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 14px}',
-		'.zw-kv{display:flex;flex-direction:column;gap:2px;min-width:0;padding:6px 8px;border-radius:8px;background:var(--badgebg_color,#f8fafc)}',
-		'.zw-kv .k{font-size:11px;color:var(--text-color-low,#94a3b8)}',
-		'.zw-kv .v{font-size:13px;font-weight:600;color:var(--text-color-high,#1e293b);word-break:break-all;font-variant-numeric:tabular-nums}',
 		'.zw-chart{background:var(--sectionbg_color,#fff);border:1px solid var(--border_color,#e5e7eb);border-radius:12px;padding:12px 14px;margin:0 0 14px}',
 		'.zw-chart-hd{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px 12px;margin-bottom:8px}',
 		'.zw-chart-tt{font-weight:600;font-size:14px}',
@@ -162,33 +155,6 @@ function onuStateLabel(state) {
 	}
 }
 
-function lifecycleLabel(v) {
-	switch (v) {
-	case 'stopped': return '已停止';
-	case 'wait-optical-signal': return '等待光信号';
-	case 'pma-configured': return 'PMA 已配置';
-	case 'wait-line-sync': return '等待线路同步';
-	case 'protocol-activating': return '协议激活中';
-	case 'operational': return '运行中';
-	case 'error': return '错误';
-	default: return v || '-';
-	}
-}
-
-function authLabel(v) {
-	switch (v) {
-	case 'accepted': return '已认证';
-	case 'pending': return '认证中';
-	case 'not-authenticated': return '未认证';
-	case 'loid-not-found': return 'LOID 不存在';
-	case 'password-mismatch': return 'LOID 密码错误';
-	case 'loid-conflict': return 'LOID 冲突';
-	case 'not-requested': return 'OLT 未要求认证';
-	case 'not-reported': return '未上报';
-	default: return v || '-';
-	}
-}
-
 function fmtMetric(frontend, field, digits, unit) {
 	if (!frontend || frontend.error)
 		return '读取失败';
@@ -196,13 +162,6 @@ function fmtMetric(frontend, field, digits, unit) {
 		return '不支持';
 	const n = Number(frontend[field]);
 	return Number.isFinite(n) ? n.toFixed(digits) + ' ' + unit : '-';
-}
-
-function kv(k, v) {
-	return E('div', { class: 'zw-kv' }, [
-		E('span', { class: 'k' }, k),
-		E('span', { class: 'v' }, (v == null || v === '') ? '-' : String(v))
-	]);
 }
 
 function stateTone(pon) {
@@ -282,39 +241,6 @@ function renderSysBar(sys, temp, cpuinfo) {
 	return E('div', { class: 'zw-sysbar' }, items.map(([ k, v, title ]) =>
 		E('span', { class: 'zw-sysitem', title: title || null }, [ k + ' ', E('b', {}, v) ])
 	));
-}
-
-function renderPonCard(pon) {
-	const snap = pon.snapshot || {};
-	const line = snap.line || {}, front = snap.frontend || {}, reg = snap.registration || {};
-	const dp = snap.datapath || {}, proto = pon.proto || {};
-	const tone = stateTone(pon);
-	const loid = (pon.omci && pon.omci.loid) || pon.section.registration_id || '';
-	const sn = pon.section.serial_number || '板级默认';
-	const items = [
-		kv('线路模式', modeLabel(line.active_mode || line.configured_mode || pon.mode)),
-		kv('线路状态', lifecycleLabel(line.lifecycle)),
-		kv('ONU 状态', onuStateLabel(reg.onu_state)),
-		kv('注册认证', authLabel(proto.authentication_meaning || proto.authentication_status)),
-		kv('OMCI 通道', proto.channel_available === true ? '在线' : (proto.channel_available === false ? '离线' : '-')),
-		kv('业务通道', dp.service_ready === true ? '已就绪' : '未就绪'),
-		kv('序列号 (SN)', sn),
-		kv('LOID / 注册 ID', loid || '未配置'),
-		kv('接收光功率', fmtMetric(front, 'rx_power_dbm', 2, 'dBm')),
-		kv('发射光功率', fmtMetric(front, 'tx_power_dbm', 2, 'dBm')),
-		kv('模块温度', fmtMetric(front, 'temperature_celsius', 1, '°C')),
-		kv('偏置电流', fmtMetric(front, 'tx_bias_ma', 2, 'mA')),
-		kv('供电电压', fmtMetric(front, 'voltage_volts', 3, 'V')),
-		kv('校准状态', ({ ready: '已加载', missing: '缺失', invalid: '格式错误', 'not-required': '无需校准' })[front.calibration] || front.calibration || '-')
-	];
-	return E('div', { class: 'zw-pon-card' }, [
-		E('div', { class: 'zw-pon-hd' }, [
-			E('span', { class: 'tt' }, 'PON 光链路'),
-			E('span', { class: 'zw-pill ' + tone }, onuStateLabel(reg.onu_state)),
-			E('span', { class: 'zw-muted', style: 'font-size:12px' }, pon.device)
-		]),
-		E('div', { class: 'zw-pon-grid' }, items)
-	]);
 }
 
 function renderChart() {
@@ -512,7 +438,6 @@ return baseclass.extend({
 		return E('div', { class: 'zw-overview' }, [
 			renderKPI(pon, hosts, dn, up),
 			renderSysBar(data && data.sys, data && data.temp, data && data.cpuinfo),
-			renderPonCard(pon),
 			renderChart(),
 			renderHosts(hosts),
 			renderPorts(data && data.ports)
