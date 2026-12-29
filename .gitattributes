@@ -7,3 +7,13 @@
 *.gz binary
 *.png binary
 *.o binary
+*.gif binary
+*.ico binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.otf binary
+*.eot binary
+*.woff binary
+*.woff2 binary
+*.zip binary

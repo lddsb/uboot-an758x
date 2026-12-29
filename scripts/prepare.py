@@ -60,6 +60,10 @@ def main():
         shutil.copyfile(ROOT / "configs/feeds.conf", destination / "feeds.conf")
         shutil.copyfile(ROOT / "configs/hg5582a.config", destination / ".config")
         shutil.copytree(ROOT / "files", destination / "files", dirs_exist_ok=True)
+        for package in sorted((ROOT / "packages").iterdir()):
+            if not (package / "Makefile").is_file():
+                raise SystemExit(f"Package directory has no Makefile: {package.name}")
+            shutil.copytree(package, destination / "package" / package.name, dirs_exist_ok=True)
     run("git", "diff", "--check", cwd=destination)
     print(f"Prepared {args.component} at {revision}: {destination}")
 

@@ -1,0 +1,137 @@
+:root[data-design-dark="true"] {
+    --bg: #000;
+    --bgwhite: #000;
+    --text_color: #fefefe;
+    --active_color: #5ea69b;
+    --active_bottom: #51c291 2px solid;
+    --border_color: #2C2C3A;
+    --navbg_color: hsla(0, 0%, 7%, .8);
+    --nav_border: 1px solid #1c1c1e;
+    --sectionbg_color: #1c1c1e;
+    --sectionbg_color2: #1c1c1e;
+    --section_shaddow: 3px 3px 3px rgba(0,0,0,.05);
+    --section_border: none;
+    --sectiontab_border: none;
+    --sectionnode_border: #3d3d41 1px solid;
+    --cbiline_color: #2d2d2d 1px solid;
+    --tabbg_color: #1c1c1e;
+    --tabmenu_border_lr: none;
+    --tabmenubg_color: none;
+    --tabmenu_bottom: #2d2d2d 1px solid;
+    --tabmenu_radius: 6px 6px 0 0;
+    --inputbg_color: #2f2f2f;
+    --inputtext_color: #fefefe;
+    --input_border: 1px solid #4d4d4d;
+    --mainleftbg_color: #000;
+    --bttext_color: #fefefe;
+    --badgebg_color: #2c2c2e;
+    --badge_border: #3d3d40 1px solid;
+    --progressbar_color: #6d6d6d;
+    --progressbar: #5ea69b;
+    --progressbartxt_color: #fefefe;
+    /* --logo: url('/luci-static/design/images/logod.png');
+    --mlogo: url('/luci-static/design/images/mlogod.png'); */
+    --logo_color: #fefefe;
+    --alert_color: #ffffff;
+    --alert_background: rgb(30 30 30);
+    --model_background: #2c2c2e;
+    --model_text_color: #fefefe;
+    --scrollbar_color:#4a4a4a;
+    color-scheme: dark;
+    --background-color-high: #1c1c1e;
+    --background-color-medium: #26262a;
+    --background-color-low: #121214;
+    --text-color-high: #f1f5f9;
+    --text-color-medium: #cbd5e1;
+    --text-color-low: #94a3b8;
+    --border-color-high: #475569;
+    --border-color-medium: #334155;
+    --border-color-low: #27272a;
+    --primary-color-high: #60a5fa;
+}
+
+:root[data-design-dark="true"] code,
+:root[data-design-dark="true"] pre {
+    background-color: #2d2d2d;
+    color: #f8f8f2;
+}
+
+:root[data-design-dark="true"] .table.cbi-section-table .tr:nth-child(even) {
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+:root[data-design-dark="true"] .cbi-input-text:focus,
+:root[data-design-dark="true"] .cbi-input-password:focus,
+:root[data-design-dark="true"] .cbi-input-select:focus {
+    border-color: var(--active_color);
+    box-shadow: 0 0 6px var(--active_color);
+}
+
+/* === ZWRT-MAOFAN-EXTRA-BEGIN === */
+/* =============================================================================
+ * ZWRT 主题布局增强（借鉴 luci-theme-maofan 的现代极简卡片风）
+ * 以增量方式追加到 overlay 的 /www/luci-static/design/css/dark.css 末尾；
+ * 该文件在所有页面（浅色/深色）都会加载，不动 /rom 原文件，可一键回滚。
+ * 只做视觉微调，不改变任何布局结构或功能交互。
+ * ============================================================================= */
+
+/* 1) 卡片化：圆角 + 柔和阴影 + 留白 */
+.cbi-section,
+.ifacebox {
+	border-radius: 12px !important;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, .05), 0 4px 14px rgba(0, 0, 0, .03) !important;
+	padding: 14px 16px !important;
+}
+
+/* 2) 更清爽的分区标题 */
+.cbi-section > legend,
+.cbi-section > .cbi-title,
+h2, h3 {
+	letter-spacing: .2px;
+}
+
+/* 3) 表格：去掉竖向分隔线、行悬浮高亮、圆角表头 */
+.table th,
+.table td {
+	border-left: none !important;
+}
+.table .tr:hover > .td,
+.zw-table tbody tr:hover {
+	background-color: rgba(94, 166, 155, .06);
+}
+
+/* 4) 胶囊标签页 */
+.tabs > li > a {
+	border-radius: 999px !important;
+	padding: .35em 1.1em !important;
+}
+
+/* 5) iOS 风格开关（CBI 复选框） */
+input[type="checkbox"] {
+	border-radius: 999px !important;
+}
+
+/* 6) 按钮圆润化 */
+.cbi-button,
+.btn {
+	border-radius: 8px !important;
+}
+
+/* 7) 侧栏更精致 */
+.main-left {
+	box-shadow: 2px 0 12px rgba(0, 0, 0, .05) !important;
+}
+
+/* 8) 进度条圆角 */
+.cbi-progressbar,
+.cbi-progressbar > div {
+	border-radius: 999px !important;
+}
+
+/* 9) 总览增强面板在深浅色下的细节适配 */
+:root[data-design-dark="true"] .zw-kpi,
+:root[data-design-dark="true"] .zw-chart {
+	background-color: var(--background-color-high, #1c1c1e);
+}
+
+/* === ZWRT-MAOFAN-EXTRA-END === */

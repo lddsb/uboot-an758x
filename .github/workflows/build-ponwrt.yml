@@ -9,6 +9,7 @@ on:
       - '.github/workflows/build-ponwrt.yml'
       - 'configs/**'
       - 'files/**'
+      - 'packages/**'
       - 'patches/packages/**'
       - 'patches/pon_drivers/**'
       - 'patches/ponwrt/**'
@@ -65,7 +66,7 @@ jobs:
           path: |
             _work/ponwrt/dl
             _work/ponwrt/.ccache
-          key: hg5582a-ponwrt-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('sources.lock.json', 'configs/*', 'patches/ponwrt/*', 'scripts/*', 'files/**') }}
+          key: hg5582a-ponwrt-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('sources.lock.json', 'configs/*', 'patches/ponwrt/*', 'scripts/*', 'files/**', 'packages/**') }}
       - name: Build and verify firmware
         run: bash scripts/build-ponwrt.sh "$GITHUB_WORKSPACE/_work/ponwrt" "$GITHUB_WORKSPACE/output/ponwrt"
       - name: Upload verified firmware

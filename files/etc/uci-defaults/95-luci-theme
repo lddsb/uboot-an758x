@@ -2,13 +2,14 @@
 
 [ -f /etc/config/luci ] || exit 0
 
-# Only switch away from the stock theme so a user-picked theme survives upgrades.
+# Only switch away from the stock themes so a user-picked theme survives upgrades.
 case "$(uci -q get luci.main.mediaurlbase)" in
-	''|/luci-static/bootstrap) ;;
+	''|/luci-static/bootstrap|/luci-static/argon) ;;
 	*) exit 0 ;;
 esac
 
-uci -q set luci.main.mediaurlbase='/luci-static/argon'
+uci -q set luci.themes.Design='/luci-static/design'
+uci -q set luci.main.mediaurlbase='/luci-static/design'
 uci -q commit luci
 
 exit 0
