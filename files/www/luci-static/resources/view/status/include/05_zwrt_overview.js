@@ -73,12 +73,14 @@ function ensureCSS() {
 		'.zw-chart .axisfill{fill:var(--text-color-low,#94a3b8);font-size:10px}',
 		'.zw-sub{font-weight:600;font-size:14px;margin:14px 0 8px;display:flex;align-items:center;gap:8px}',
 		'.zw-tblwrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}',
-		'.zw-table{width:100%;border-collapse:collapse;font-size:13px;min-width:380px}',
+		'.zw-table{width:100%;border-collapse:collapse;font-size:13px;min-width:560px}',
 		'.zw-table th,.zw-table td{padding:7px 8px;text-align:left;border-bottom:1px solid var(--cbiline_color,#f1f5f9);white-space:nowrap}',
 		'.zw-table th{font-size:12px;color:var(--text-color-low,#64748b);font-weight:600;border-bottom:1px solid var(--border_color,#e5e7eb)}',
 		'.zw-table tr:last-child td{border-bottom:none}',
 		'.zw-tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:6px;background:var(--badgebg_color,#f1f5f9);color:var(--text-color-medium,#475569);white-space:nowrap}',
 		'.zw-tag.wired{background:rgba(100,116,139,.15);color:#475569}',
+		'.zw-ipcell{display:flex;flex-wrap:wrap;gap:3px 4px}',
+		'.zw-ipcell .zw-tag{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px}',
 		'.zw-muted{color:var(--text-color-low,#94a3b8)}',
 		'.zw-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}',
 		'.zw-ip{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px}',
@@ -304,13 +306,27 @@ function hostName(h, mac) {
 	return tail ? '设备 · ' + tail : '未命名设备';
 }
 
-function hostIPs(h) {
+function hostIPv4(h) {
 	if (!h)
 		return [];
 	const list = [];
 	(h.ipaddrs || h.ipv4 || []).forEach(ip => { if (ip) list.push(String(ip)); });
-	(h.ip6addrs || []).forEach(ip => { if (ip && list.length < 3) list.push(String(ip)); });
 	return list;
+}
+
+function hostIPv6(h) {
+	if (!h)
+		return [];
+	const list = [];
+	(h.ip6addrs || []).forEach(ip => { if (ip) list.push(String(ip)); });
+	return list;
+}
+
+function renderIPCell(ips) {
+	return ips.length
+		? E('div', { class: 'zw-ipcell' }, ips.map(ip =>
+			E('span', { class: 'zw-tag wired', title: ip }, ip)))
+		: E('span', { class: 'zw-muted' }, '-');
 }
 
 function renderHosts(hosts) {
@@ -319,18 +335,19 @@ function renderHosts(hosts) {
 		if (!/^([0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}$/.test(mac) || mac === '00:00:00:00:00:00')
 			return;
 		const h = hosts[mac] || {};
-		const ips = hostIPs(h);
 		rows.push(E('tr', {}, [
 			E('td', {}, E('strong', {}, hostName(h, mac))),
 			E('td', { class: 'zw-code' }, mac.toUpperCase()),
-			E('td', {}, ips.length ? E('span', { class: 'zw-tag wired' }, ips.join(' · ')) : '-')
+			E('td', {}, renderIPCell(hostIPv4(h))),
+			E('td', { class: 'zw-col-opt' }, renderIPCell(hostIPv6(h)))
 		]));
 	});
 	return E('div', {}, [
 		E('div', { class: 'zw-sub' }, [ '在线主机', E('span', { class: 'zw-pill' }, String(rows.length)) ]),
 		rows.length ? E('div', { class: 'zw-tblwrap' }, E('table', { class: 'zw-table' }, [
 			E('thead', {}, E('tr', {}, [
-				E('th', {}, '主机'), E('th', {}, 'MAC'), E('th', {}, 'IP 地址')
+				E('th', {}, '主机'), E('th', {}, 'MAC'), E('th', {}, 'IPv4 地址'),
+				E('th', { class: 'zw-col-opt' }, 'IPv6 地址')
 			])),
 			E('tbody', {}, rows)
 		])) : E('p', { class: 'zw-muted' }, '暂无在线主机')
