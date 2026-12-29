@@ -45,6 +45,10 @@
     "nikki": {
       "url": "https://github.com/nikkinikki-org/OpenWrt-nikki.git",
       "commit": "aaf46bf02a9ab2b5a8ab3fcaa5f84c99e56585bf"
+    },
+    "zmesh": {
+      "url": "https://github.com/fxfall/zmesh.git",
+      "commit": "07cef843bbc33f7cbf7e65382ec879f75562f18d"
     }
   },
   "downloads": {

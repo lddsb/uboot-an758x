@@ -8,4 +8,5 @@
 /etc/config/ddns-go
 /etc/ddns-go/
 /etc/config/watchcat
+/etc/config/zmesh
 /etc/init.d/pon-vlan-qos

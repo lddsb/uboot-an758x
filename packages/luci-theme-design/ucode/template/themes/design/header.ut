@@ -176,6 +176,7 @@
 <meta name="msapplication-TileColor" content="#09c">
 <link rel="stylesheet" href="{{ media }}/css/style.css?v={{ theme_rev }}">
 <link rel="stylesheet" href="{{ media }}/css/dark.css?v={{ theme_rev }}">
+<link rel="stylesheet" href="{{ media }}/css/zwrt-ui.css?v={{ theme_rev }}">
 <link rel="shortcut icon" href="{{ media }}/favicon.ico">
 {% if (node?.css): %}
 <link rel="stylesheet" href="{{ resource }}/{{ node.css }}">
