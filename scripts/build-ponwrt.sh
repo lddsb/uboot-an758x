@@ -38,5 +38,4 @@ python3 "$kit/scripts/check-config.py" "$source_dir"
 make download -j"$jobs" 2>&1 | tee "$output_dir/download.log"
 make -j"$jobs" V=s 2>&1 | tee "$output_dir/build.log"
 python3 "$kit/scripts/check-images.py" "$source_dir" "$output_dir"
-python3 "$kit/scripts/collect-apks.py" "$source_dir" "$output_dir"
 trap - ERR

@@ -83,7 +83,6 @@ jobs:
             output/ponwrt/provenance.json
             output/ponwrt/sources.lock.json
             output/ponwrt/SHA256SUMS
-            output/ponwrt/apk/*
           if-no-files-found: error
           retention-days: 7
       - name: Upload build diagnostics
