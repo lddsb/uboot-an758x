@@ -122,9 +122,10 @@ with tempfile.TemporaryDirectory() as directory:
     shutil.copyfile(metadata_path, output / "image-metadata.json")
 packages = {line.split(" - ", 1)[0] for line in manifest.read_text().splitlines()}
 required = {
-    "kmod-wireguard", "wireguard-tools", "luci-proto-wireguard", "nikki", "luci-app-nikki",
-    "mihomo-meta", "ddns-go", "luci-app-ddns-go", "luci-app-pon", "luci-app-iptv",
-    "airoha-en7581-npu-firmware", "kmod-phy-maxlinear", "kmod-airoha-paged-bosa", "kmod-airoha-xpon",
+    "kmod-wireguard", "kmod-inet-diag", "kmod-nft-socket", "kmod-nft-tproxy", "kmod-tun",
+    "kmod-dummy", "ca-bundle", "curl", "yq", "libpcap", "libiperf3", "luci-lib-uqr", "resolveip",
+    "firewall4", "ip-full", "luci-app-pon", "luci-app-iptv", "airoha-en7581-npu-firmware",
+    "kmod-phy-maxlinear", "kmod-airoha-paged-bosa", "kmod-airoha-xpon",
 }
 if required - packages:
     raise SystemExit(f"Required packages missing from firmware manifest: {sorted(required - packages)}")

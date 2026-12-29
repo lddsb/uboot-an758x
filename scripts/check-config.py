@@ -24,6 +24,26 @@ required.update(
 missing = sorted(required - selected)
 if missing:
     raise SystemExit("Required configuration was dropped: " + ", ".join(missing))
+modules = set(re.findall(r"^(CONFIG_PACKAGE_\S+)=m$", config, re.MULTILINE))
+optional = set(
+    "CONFIG_PACKAGE_" + name
+    for name in (
+        "wireguard-tools", "luci-proto-wireguard", "nikki", "luci-app-nikki",
+        "luci-i18n-nikki-zh-cn", "mihomo-meta", "ddns-go", "luci-app-ddns-go",
+        "luci-i18n-ddns-go-zh-cn", "watchcat", "luci-app-watchcat",
+        "luci-i18n-watchcat-zh-cn", "tcpdump", "iperf3",
+    )
+)
+if optional - modules:
+    raise SystemExit(
+        "Optional packages are no longer built as apk modules: "
+        + ", ".join(sorted(optional - modules))
+    )
+if optional & selected:
+    raise SystemExit(
+        "Optional packages must not be embedded into the image: "
+        + ", ".join(sorted(optional & selected))
+    )
 profiles = {name for name in selected if name.startswith("CONFIG_TARGET_airoha_an7581_DEVICE_")}
 if profiles != {"CONFIG_TARGET_airoha_an7581_DEVICE_fiberhome_hg5582a"}:
     raise SystemExit(f"Unexpected device profile selection: {sorted(profiles)}")
@@ -38,4 +58,4 @@ for name, feed in lock["feeds"].items():
     ).strip()
     if actual != feed["commit"]:
         raise SystemExit(f"Feed revision mismatch: {name}")
-print("Native profile, PON drivers, IPv6/IPTV, plugins and locked feeds verified")
+print("Native profile, PON drivers, IPv6/IPTV, baked dependencies, optional apk modules and locked feeds verified")
